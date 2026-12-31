@@ -1,0 +1,20 @@
+@startuml
+title CampusFlow - Booking Life Cycle (State pattern)
+[*] --> PENDING : book()
+PENDING --> CONFIRMED : slot free
+PENDING --> WAITLISTED : slot taken
+PENDING --> CANCELLED : cancel
+PENDING --> EXPIRED : slot passed
+WAITLISTED --> CONFIRMED : promoted
+WAITLISTED --> CANCELLED : cancel
+WAITLISTED --> EXPIRED : slot passed
+CONFIRMED --> CHECKED_IN : check-in window
+CONFIRMED --> CANCELLED : cancel
+CONFIRMED --> NO_SHOW : grace elapsed (sweep)
+CHECKED_IN --> COMPLETED : finish
+COMPLETED --> [*]
+CANCELLED --> [*]
+NO_SHOW --> [*]
+EXPIRED --> [*]
+note right of CONFIRMED : blocking states:\nPENDING, CONFIRMED, CHECKED_IN
+@enduml

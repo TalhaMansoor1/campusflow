@@ -1,0 +1,23 @@
+@startuml
+title CampusFlow - Deployment Diagram
+node "Student / Staff device" as Client {
+  [Browser] as Browser
+  [Calendar app] as CalApp
+}
+node "Docker host (university server / cloud VM)" as Host {
+  node "Container: campusflow\npython:3.12-slim" as Container {
+    [ThreadingHTTPServer\nREST API + Web UI :8000] as Server
+    [ReminderWorker thread] as Worker
+  }
+  database "Volume: campusflow-data\nSQLite file" as DB
+}
+node "External systems" as Ext {
+  [E-mail / webhook\n(notification adapter)] as Mail
+}
+Browser --> Server : HTTPS/JSON
+Server --> DB : repository interface
+Worker --> Server : no-show sweep, reminders
+Server --> Mail : notifications
+Server --> CalApp : .ics export
+note bottom of Host : Built by CI (GitHub Actions):\ncompile, 49 tests, docker build.\nIaC: Dockerfile + docker-compose.yml
+@enduml

@@ -1,0 +1,34 @@
+@startuml
+title CampusFlow - Use Case Diagram
+left to right direction
+actor Student
+actor Staff
+actor Admin
+rectangle CampusFlow {
+  usecase "UC-1 Search resources" as UC1
+  usecase "UC-2 Book resource" as UC2
+  usecase "UC-3 Join wait list" as UC3
+  usecase "UC-4 Cancel booking" as UC4
+  usecase "UC-5 Check in / complete" as UC5
+  usecase "UC-6 Get recommendations" as UC6
+  usecase "UC-7 Manage resources\nand maintenance" as UC7
+  usecase "UC-8 View analytics" as UC8
+  usecase "Receive notifications" as UC9
+  usecase "Export calendar (.ics)" as UC10
+}
+Student --> UC1
+Student --> UC2
+Student --> UC4
+Student --> UC5
+Student --> UC6
+Staff --> UC1
+Staff --> UC2
+Staff --> UC4
+Staff --> UC6
+Admin --> UC7
+Admin --> UC8
+UC2 ..> UC3 : <<extend>>\nslot taken
+UC2 ..> UC9 : <<include>>
+UC4 ..> UC9 : <<include>>
+UC2 ..> UC10 : <<extend>>
+@enduml

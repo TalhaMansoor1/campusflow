@@ -1,0 +1,39 @@
+@startuml
+title CampusFlow - Sequence: book a resource (conflict -> wait list -> promotion)
+actor Student
+participant "REST API / CLI" as UI
+participant "CampusFlowApp\n(Facade)" as Facade
+participant BookingService
+participant "RepositorySet" as Repos
+participant EventBus
+participant NotificationService
+
+Student -> UI : POST /api/bookings
+UI -> Facade : bookings.book(user, resource, slot)
+Facade -> BookingService : book(...)
+activate BookingService
+BookingService -> BookingService : acquire lock\n(atomic check-then-act)
+BookingService -> Repos : get(resource), list bookings
+BookingService -> BookingService : validate rules\n(hours, capacity, limits)
+BookingService -> BookingService : conflicts(resource, slot)?
+alt slot free
+  BookingService -> BookingService : Booking -> CONFIRMED
+  BookingService -> Repos : add(booking)
+  BookingService -> EventBus : publish(booking.confirmed)
+  EventBus -> NotificationService : on_event(...)
+  NotificationService --> Student : confirmation e-mail
+else slot taken
+  BookingService -> BookingService : Booking -> WAITLISTED
+  BookingService -> Repos : add(booking)
+  BookingService -> EventBus : publish(booking.waitlisted)
+end
+BookingService --> UI : booking (JSON)
+deactivate BookingService
+
+note over BookingService : later, owner cancels ->
+Student -> UI : POST /api/bookings/{id}/cancel
+UI -> BookingService : cancel(actor, id)
+BookingService -> BookingService : transition CANCELLED\npromote wait list (PriorityPolicy)
+BookingService -> EventBus : publish(booking.promoted)
+EventBus -> NotificationService : on_event(...)
+@enduml

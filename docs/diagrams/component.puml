@@ -1,0 +1,51 @@
+@startuml
+title CampusFlow - Component Diagram
+package "Presentation" {
+  [REST API + Web UI\napi.py] as API
+  [CLI\ncli.py] as CLI
+}
+package "Application services (SOA-style)" {
+  [CampusFlowApp Facade] as Facade
+  [UserService] as US
+  [ResourceService] as RS
+  [BookingService\nbooking engine] as BS
+  [AnalyticsService] as AS
+  [RecommendationService] as RecS
+  [EventBus / Observer] as Bus
+}
+package "Domain" {
+  [Entities + State machine\ndomain.py] as Dom
+  [Patterns: Strategy,\nFactory, Singleton] as Pat
+}
+package "Infrastructure (replaceable)" {
+  [RepositorySet] as Repos
+  [InMemory] as IM
+  [JSON file] as JSON
+  [SQLite] as SQL
+  [Calendar adapter .ics] as Cal
+  [Notification adapters] as Notif
+}
+API --> Facade
+CLI --> Facade
+Facade --> US
+Facade --> RS
+Facade --> BS
+Facade --> AS
+Facade --> RecS
+BS --> Bus
+RS --> Bus
+Bus --> Notif
+US --> Repos
+RS --> Repos
+BS --> Repos
+AS --> Repos
+RecS --> BS
+Repos <|.. IM
+Repos <|.. JSON
+Repos <|.. SQL
+API --> Cal
+BS ..> Dom
+RS ..> Dom
+RecS ..> Pat
+BS ..> Pat
+@enduml

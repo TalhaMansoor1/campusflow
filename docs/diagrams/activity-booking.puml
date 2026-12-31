@@ -1,0 +1,25 @@
+@startuml
+title CampusFlow - Activity: booking process
+start
+:User searches resources\n(type, capacity, features, slot);
+:System filters catalogue\nand checks availability;
+if (Suitable resource free?) then (yes)
+  :User submits booking request;
+  :Validate rules\n(opening hours, duration,\ncapacity, active-booking limit);
+  if (Valid?) then (yes)
+    if (Conflict?) then (no)
+      :Create booking CONFIRMED;
+      :Publish event, notify user;
+    else (yes)
+      :Create booking WAITLISTED;
+      :Notify user of wait list;
+    endif
+  else (no)
+    :Reject with explanation;
+  endif
+else (no)
+  :Show recommendations\n(Strategy ranking);
+endif
+:Owner may cancel ->\nwait list promotion runs;
+stop
+@enduml

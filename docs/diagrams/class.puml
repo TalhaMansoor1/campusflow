@@ -1,0 +1,70 @@
+@startuml
+title CampusFlow - Class Diagram (domain + patterns)
+abstract class User {
+  +id, name, email
+  +{abstract} role
+  +{abstract} max_active_bookings()
+  +{abstract} max_booking_hours()
+  +priority()
+  +can_manage_resources()
+}
+class Student { matricola }
+class StaffMember { department }
+class Admin
+User <|-- Student
+User <|-- StaffMember
+StaffMember <|-- Admin
+
+abstract class Resource {
+  +id, name, building, capacity, features
+  +{abstract} resource_type
+  +{abstract} describe()
+  +fits(people)
+  +is_under_maintenance(slot)
+}
+class StudyRoom { quiet }
+class LabSeat { lab_name }
+class Equipment { asset_tag }
+Resource <|-- StudyRoom
+Resource <|-- LabSeat
+Resource <|-- Equipment
+Resource *-- MaintenanceWindow
+MaintenanceWindow *-- TimeSlot
+
+class Booking {
+  +id, user_id, resource_id, people, purpose
+  +status
+  +transition_to(target)
+  +blocks(slot)
+}
+Booking *-- TimeSlot
+Booking o-- BookingState
+abstract class BookingState {
+  +{abstract} allowed_next()
+  +can_transition_to(target)
+}
+BookingState <|-- PendingState
+BookingState <|-- WaitlistedState
+BookingState <|-- ConfirmedState
+BookingState <|-- CheckedInState
+BookingState <|-- CompletedState
+BookingState <|-- CancelledState
+BookingState <|-- NoShowState
+BookingState <|-- ExpiredState
+User "1" -- "*" Booking : makes
+Resource "1" -- "*" Booking : booked in
+
+class EventBus { subscribe() publish() }
+interface EventSubscriber { on_event(event) }
+EventBus o-- EventSubscriber
+EventSubscriber <|.. AuditLog
+EventSubscriber <|.. NotificationService
+interface PriorityPolicy { score(user, booking) }
+PriorityPolicy <|.. RolePriorityPolicy
+PriorityPolicy <|.. FirstComeFirstServedPolicy
+interface RecommendationStrategy { score(resource, request) }
+RecommendationStrategy <|.. CapacityFitStrategy
+RecommendationStrategy <|.. FeatureMatchStrategy
+RecommendationStrategy <|.. BalancedRecommendationStrategy
+class AppConfig <<Singleton>>
+@enduml

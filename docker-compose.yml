@@ -1,0 +1,15 @@
+# CampusFlow deployment topology (Infrastructure as Code).
+# One application service + a named volume for the SQLite component.
+# The architecture keeps persistence replaceable: point --db at a
+# different component (JSON/Postgres adapter) without code changes
+# in the application services.
+services:
+  campusflow:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - campusflow-data:/data
+    restart: unless-stopped
+volumes:
+  campusflow-data:
