@@ -3,7 +3,7 @@
 Software Engineering course project (6 ECTS), Università degli Studi di
 Messina, Bachelor's Degree in Computer Science (L31).
 Supervisor: Prof. Salvatore Distefano.
-Students: Talha Mansoor Qureshi (536138) + [group members — to be filled in].
+Student: Talha Mansoor Qureshi (536138).
 
 Students and staff search and book study rooms, lab seats and equipment.
 The booking engine performs conflict detection, manages wait lists with a
@@ -12,6 +12,10 @@ life-cycle state machine, sends notifications, exports calendar files,
 recommends suitable resources and produces usage analytics for admins.
 
 **No dependencies**: Python 3.11+ standard library only.
+
+![CampusFlow](docs/campusflow.png)
+
+Design diagrams (use case, class, sequence, state, activity, component, deployment) are in [`docs/diagrams/`](docs/diagrams/).
 
 ## Run it
 
